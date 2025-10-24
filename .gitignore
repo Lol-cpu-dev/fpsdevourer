@@ -1,0 +1,91 @@
+--// ⚙️ CPU FPS DEVOURER - Tool Equip/Unequip Spammer ⚙️
+local player = game.Players.LocalPlayer
+local UIS = game:GetService("UserInputService")
+
+--// GUI SETUP
+local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+gui.Name = "CPUFPSDEVOURER"
+
+local main = Instance.new("Frame")
+main.Size = UDim2.new(0, 360, 0, 200)
+main.Position = UDim2.new(0.5, 0, 0.5, 0)
+main.AnchorPoint = Vector2.new(0.5, 0.5)
+main.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+main.Active = true
+main.Draggable = true
+main.Parent = gui
+
+-- Estilo arredondado + borda neon
+local corner = Instance.new("UICorner", main)
+corner.CornerRadius = UDim.new(0, 20)
+local stroke = Instance.new("UIStroke", main)
+stroke.Thickness = 2
+stroke.Color = Color3.fromRGB(0, 255, 255)
+
+-- Título
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 50)
+title.BackgroundTransparency = 1
+title.Text = "💀 CPU FPS DEVOURER 💀"
+title.Font = Enum.Font.GothamBold
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.TextScaled = true
+title.Parent = main
+
+-- Botão principal
+local activateBtn = Instance.new("TextButton")
+activateBtn.Size = UDim2.new(0.8, 0, 0, 60)
+activateBtn.Position = UDim2.new(0.1, 0, 0.45, 0)
+activateBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+activateBtn.Text = "⚡ ACTIVATE ⚡"
+activateBtn.Font = Enum.Font.GothamBold
+activateBtn.TextScaled = true
+activateBtn.TextColor3 = Color3.new(1, 1, 1)
+activateBtn.Parent = main
+
+local btnCorner = Instance.new("UICorner", activateBtn)
+btnCorner.CornerRadius = UDim.new(0, 15)
+local btnStroke = Instance.new("UIStroke", activateBtn)
+btnStroke.Thickness = 2
+btnStroke.Color = Color3.fromRGB(0, 255, 255)
+
+-- Estado
+local active = false
+
+-- Função principal: Equipar/Desequipar o item no slot 1
+local function ultraSpam()
+	while active do
+		local char = player.Character or player.CharacterAdded:Wait()
+		local humanoid = char:FindFirstChildWhichIsA("Humanoid")
+		local backpack = player:WaitForChild("Backpack")
+		local tool = backpack:FindFirstChildOfClass("Tool")
+
+		if humanoid and tool then
+			-- Equipa e desequipa quase instantaneamente
+			humanoid:EquipTool(tool)
+			task.wait(0.0005)
+			humanoid:UnequipTools()
+			task.wait(0.0005)
+		else
+			task.wait(0.01)
+		end
+	end
+end
+
+-- Clique do botão
+activateBtn.MouseButton1Click:Connect(function()
+	active = not active
+	if active then
+		activateBtn.Text = "💀 DEVOURING..."
+		task.spawn(ultraSpam)
+	else
+		activateBtn.Text = "⚡ ACTIVATE ⚡"
+	end
+end)
+
+-- Toggle com CTRL pra esconder o hub
+UIS.InputBegan:Connect(function(input, gp)
+	if not gp and input.KeyCode == Enum.KeyCode.LeftControl then
+		main.Visible = not main.Visible
+	end
+end)
